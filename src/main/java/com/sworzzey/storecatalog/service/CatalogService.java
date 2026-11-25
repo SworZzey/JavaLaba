@@ -16,35 +16,35 @@ public class CatalogService {
         this.storage = storage;
     }
 
-    public boolean add(Product product) {
+    public synchronized boolean add(Product product) {
         return storage.add(product);
     }
 
-    public boolean add(Product product, VisitTrace trace) { return storage.add(product, trace); }
+    public synchronized boolean add(Product product, VisitTrace trace) { return storage.add(product, trace); }
 
-    public boolean remove(long article) {
+    public synchronized boolean remove(long article) {
         return storage.removeByArticle(article);
     }
 
-    public Product find(long article) {
+    public synchronized Product find(long article) {
         return storage.findByArticle(article);
     }
 
-    public Product find(long article, VisitTrace trace) { return storage.findByArticle(article, trace); }
+    public synchronized Product find(long article, VisitTrace trace) { return storage.findByArticle(article, trace); }
 
-    public int size() {
+    public synchronized int size() {
         return storage.size();
     }
 
-    public void clear() {
+    public synchronized void clear() {
         storage.clear();
     }
 
-    public NodeFillStats getFillStats() {
+    public synchronized NodeFillStats getFillStats() {
         return storage.getFillStats();
     }
 
-    public List<Product> getAllSorted() {
+    public synchronized List<Product> getAllSorted() {
         List<Product> sortedProducts = new ArrayList<Product>();
         storage.forEach(product -> sortedProducts.add(product));
         final List<Product> copy = List.copyOf(sortedProducts);
@@ -52,14 +52,14 @@ public class CatalogService {
     }
 
 
-    public List<Product> getRange(long from, long to) {
+    public synchronized List<Product> getRange(long from, long to) {
         List<Product> productRange = new ArrayList<Product>();
         storage.forEachInRange(from, to, product -> productRange.add(product));
         final List<Product> copy = List.copyOf(productRange);
         return copy;
     }
 
-    public boolean replace(long oldArticle, Product newProduct) {
+    public synchronized boolean replace(long oldArticle, Product newProduct) {
         Product foundProduct = storage.findByArticle(oldArticle);
 
         if (newProduct == null) {
@@ -87,20 +87,20 @@ public class CatalogService {
     }
 
 
-    public void replaceStorage(ProductStore newStorage) {
+    public synchronized void replaceStorage(ProductStore newStorage) {
         if (newStorage == null) {
             throw new IllegalArgumentException("Передан null");
         }
         storage = newStorage;
     }
 
-    public NodeView getSnapshot(int maxLevels) {
+    public synchronized NodeView getSnapshot(int maxLevels) {
         return storage.snapshot(maxLevels);
     }
 
 
     //экспортируем данные из дерева для сериализации
-    public CatalogData exportData() {
+    public synchronized CatalogData exportData() {
         List<Product> exportedData = getAllSorted();
         Product[] products = exportedData.toArray(new Product[0]);
         return new CatalogData(CatalogData.CURRENT_SCHEMA_VERSION, products);

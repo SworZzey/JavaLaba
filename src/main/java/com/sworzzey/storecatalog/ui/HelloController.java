@@ -36,12 +36,17 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Component;
 
+@Component
 public class HelloController {
     //массив с товарами
     private final ObservableList<Product> products = FXCollections.observableArrayList();
-    private final CatalogService storage = new CatalogService(new BTreeProductStore());
+    private final CatalogService storage;
 
+    public HelloController(CatalogService service) {
+        storage = service;
+    }
 
 
     @FXML

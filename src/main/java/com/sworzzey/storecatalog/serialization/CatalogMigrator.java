@@ -30,18 +30,18 @@ public class CatalogMigrator {
 
     public static void migrateToCurrent(CatalogData catalog) throws IOException {
         CatalogValidator.validate(catalog);
-        while (catalog.getSchemaVersion() < CatalogData.CURRENT_SCHEMA_VERSION) {
+        //while (catalog.getSchemaVersion() < CatalogData.CURRENT_SCHEMA_VERSION) {
             switch (catalog.getSchemaVersion()) {
                 case 1:
                     migrateV1ToV2(catalog);
-                    break;
                 case 2:
                     migrateV2ToV3(catalog);
+                case 3:
                     break;
                 default:
                     throw new IOException("Нет миграции для версии " + catalog.getSchemaVersion());
             }
-        }
+       // }
     }
 
 
