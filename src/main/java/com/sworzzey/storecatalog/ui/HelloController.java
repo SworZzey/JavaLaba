@@ -6,6 +6,7 @@ import com.sworzzey.storecatalog.serialization.JsonSerializer;
 import com.sworzzey.storecatalog.serialization.Serializer;
 import com.sworzzey.storecatalog.service.*;
 import com.sworzzey.storecatalog.structure.*;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -36,6 +37,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -844,6 +847,17 @@ public class HelloController {
         treeCanvas.setHeight(Math.max(100, size.height));
 
         treeRenderer.draw(treeCanvas.getGraphicsContext2D(), view, trace);
+    }
+
+    @EventListener
+    public void onCatalogChanged(CatalogChangedEvent event) {
+        if (Platform.isFxApplicationThread()) {
+            return;
+        }
+        Platform.runLater(() -> {
+            refreshProducts();
+            redrawTree();
+        });
     }
 
     @FXML

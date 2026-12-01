@@ -4,6 +4,7 @@ import com.sworzzey.storecatalog.model.Product;
 import com.sworzzey.storecatalog.serialization.CatalogData;
 import com.sworzzey.storecatalog.serialization.CatalogValidator;
 import com.sworzzey.storecatalog.structure.*;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -12,19 +13,35 @@ import java.util.Locale;
 
 public class CatalogService {
     private ProductStore storage;
+    private final ApplicationEventPublisher publisher;
 
-    public CatalogService(ProductStore storage) {
+    public CatalogService(ProductStore storage, ApplicationEventPublisher publisher) {
         this.storage = storage;
+        this.publisher = publisher;
     }
 
     public synchronized boolean add(Product product) {
-        return storage.add(product);
+        boolean res = storage.add(product);
+        if (res) {
+            notifyChanged();
+        }
+        return res;
     }
 
-    public synchronized boolean add(Product product, VisitTrace trace) { return storage.add(product, trace); }
+    public synchronized boolean add(Product product, VisitTrace trace) {
+        boolean res = storage.add(product, trace);
+        if (res) {
+            notifyChanged();
+        }
+        return res;
+    }
 
     public synchronized boolean remove(long article) {
-        return storage.removeByArticle(article);
+        boolean res = storage.removeByArticle(article);
+        if (res) {
+            notifyChanged();
+        }
+        return res;
     }
 
     public synchronized Product find(long article) {
@@ -38,7 +55,11 @@ public class CatalogService {
     }
 
     public synchronized void clear() {
+        if (storage.size() == 0) {
+            return;
+        }
         storage.clear();
+        notifyChanged();
     }
 
     public synchronized NodeFillStats getFillStats() {
@@ -83,6 +104,7 @@ public class CatalogService {
 
         if(storage.removeByArticle(oldArticle)) {
             if (storage.add(newProduct)) {
+                notifyChanged();
                 return true;
             } else {
                 storage.add(foundProduct);
@@ -99,6 +121,7 @@ public class CatalogService {
             throw new IllegalArgumentException("Передан null");
         }
         storage = newStorage;
+        notifyChanged();
     }
 
     public synchronized NodeView getSnapshot(int maxLevels) {
@@ -159,5 +182,10 @@ public class CatalogService {
             resultArray.add(currentProduct);
         }
         return resultArray;
+    }
+
+
+    private void notifyChanged() {
+        publisher.publishEvent(new CatalogChangedEvent());
     }
 }
