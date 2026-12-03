@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="600.0" prefWidth="900.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.sworzzey.storecatalog.client.ui.HelloController">
+
+    <top>
+        <HBox spacing="20.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10" />
+            </padding>
+            <children>
+                <Button fx:id="btnImportCatalog"
+                        onAction="#onImportCatalogClicked"
+                        text="Импорт каталога" />
+
+                <Button fx:id="btnExportCatalog"
+                        onAction="#onExportCatalogClicked"
+                        text="Экспорт каталога" />
+
+                <TextField fx:id="txtRangeFrom"
+                           promptText="Артикул от"
+                           prefWidth="110" />
+
+                <TextField fx:id="txtRangeTo"
+                           promptText="Артикул до"
+                           prefWidth="110" />
+
+                <Button text="Диапазон" onAction="#onRangeClicked" />
+            </children>
+        </HBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.5"
+                   orientation="VERTICAL"
+                   BorderPane.alignment="CENTER">
+            <items>
+                <TableView fx:id="productTable" minHeight="120.0">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="typeColumn" prefWidth="90" text="Тип" />
+                        <TableColumn fx:id="articleColumn" prefWidth="90" text="Артикул" />
+                        <TableColumn fx:id="nameColumn" prefWidth="160" text="Название" />
+                        <TableColumn fx:id="categoryColumn" prefWidth="120" text="Категория" />
+                        <TableColumn fx:id="priceColumn" prefWidth="90" text="Цена" />
+                        <TableColumn fx:id="stockColumn" prefWidth="80" text="Остаток" />
+                        <TableColumn fx:id="warrantyColumn" prefWidth="90" text="Гарантия" />
+                        <TableColumn fx:id="noteColumn" prefWidth="180" text="Заметка" />
+                        <TableColumn fx:id="ratingColumn" prefWidth="70" text="Рейтинг" />
+                    </columns>
+                </TableView>
+
+                <VBox minHeight="120.0" spacing="4.0">
+                    <padding>
+                        <Insets bottom="6" left="8" right="8" top="6" />
+                    </padding>
+                    <children>
+                        <ScrollPane pannable="true"
+                                    style="-fx-background: white;"
+                                    VBox.vgrow="ALWAYS">
+                            <content>
+                                <Canvas fx:id="treeCanvas"
+                                        height="200"
+                                        width="400" />
+                            </content>
+                        </ScrollPane>
+                    </children>
+                </VBox>
+            </items>
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <HBox spacing="20.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10" />
+            </padding>
+            <children>
+                <Button fx:id="btnAdd"
+                        onAction="#onAddClicked"
+                        text="Добавить" />
+
+                <Button fx:id="btnEdit"
+                        onAction="#onEditClicked"
+                        text="Изменить" />
+
+                <Button fx:id="btnDelete"
+                        onAction="#onDeleteClicked"
+                        text="Удалить" />
+
+                <Button fx:id="btnFind"
+                        onAction="#onFindClicked"
+                        text="Найти" />
+
+                <Button fx:id="btnStats"
+                        onAction="#onStatsClicked"
+                        text="Статистика" />
+            </children>
+        </HBox>
+    </bottom>
+
+</BorderPane>

@@ -2,8 +2,6 @@ plugins {
     java
     application
     id("org.openjfx.javafxplugin") version "0.0.13"
-    id("org.springframework.boot") version "3.5.16"
-    id("io.spring.dependency-management") version "1.1.7"
 }
 
 group = "com.sworzzey"
@@ -15,7 +13,7 @@ repositories {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(23)
     }
 }
 
@@ -33,7 +31,7 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.10.1")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.21.9")
 }
 
 tasks.test {
