@@ -1,7 +1,6 @@
 package com.sworzzey.storecatalog.client.ui;
 
 import com.sworzzey.storecatalog.client.dto.NodeView;
-import com.sworzzey.storecatalog.structure.VisitTrace;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -45,7 +44,7 @@ public class TreeRenderer {
     }
 
     private int treeHeight(NodeView root) {
-        if (root.isHasHiddenChildren() || root.children().length == 0) {
+        if (root.hasHiddenChildren() || root.children().length == 0) {
             return 1;
         }
         int maxDepth = 0;
@@ -63,7 +62,7 @@ public class TreeRenderer {
         return new TreeDimensions(width, height);
     }
 
-    public void drawNode(GraphicsContext gc, NodeView root, double x, double y, Color nodeColor, VisitTrace trace) {
+    public void drawNode(GraphicsContext gc, NodeView root, double x, double y) {
         long[] keys = root.keys();
 
         gc.setTextAlign(TextAlignment.CENTER);
@@ -72,12 +71,6 @@ public class TreeRenderer {
         for (int i = 0; i < keys.length; i++) {
             double cellPosition = x+i*CELL_WIDTH;
             Color cellColor = Color.WHITE;
-
-            if (trace != null && keys[i] == trace.getTargetKey()) {
-                cellColor = Color.LIGHTGREEN;
-            } else if (trace != null && trace.findId(root.getId())) {
-                cellColor = Color.ORANGE;
-            }
 
             gc.setFill(cellColor);
             gc.fillRect(cellPosition, y, CELL_WIDTH, CELL_HEIGHT);
@@ -88,7 +81,7 @@ public class TreeRenderer {
             gc.setFill(Color.BLACK);
             gc.fillText(String.valueOf(keys[i]), horizontalCentre, verticalCentre);
         }
-        if (root.isHasHiddenChildren()) {
+        if (root.hasHiddenChildren()) {
             double nodeWidth = keys.length * CELL_WIDTH;
             double centerX = keys.length == 0
                     ? x
@@ -109,7 +102,7 @@ public class TreeRenderer {
 
         NodeView[] children = node.children();
 
-        if (children.length > 0 && !node.isHasHiddenChildren()) {
+        if (children.length > 0 && !node.hasHiddenChildren()) {
             double childrenWidth = 0;
 
             for (NodeView child : children) {
@@ -147,7 +140,7 @@ public class TreeRenderer {
         }
     }
 
-    private void drawNodes(GraphicsContext gc, NodeView node, double left, double y, VisitTrace trace) {
+    private void drawNodes(GraphicsContext gc, NodeView node, double left, double y) {
         double subtreeWidth = subTreeWidth(node);
         long[] keys = node.keys();
         double nodeWidth = keys.length * CELL_WIDTH;
@@ -155,18 +148,13 @@ public class TreeRenderer {
         double centerX = left + subtreeWidth / 2.0;
         double nodeX = centerX - nodeWidth / 2.0;
 
-        Color nodeColor = Color.WHITE;
 
-        if (trace != null && trace.findId(node.getId())
-                && node.getId() != trace.getTargetNode()) {
-            nodeColor = Color.ORANGE;
-        }
 
-        drawNode(gc, node, nodeX, y, nodeColor, trace);
+        drawNode(gc, node, nodeX, y);
 
         NodeView[] children = node.children();
 
-        if (children.length > 0 && !node.isHasHiddenChildren()) {
+        if (children.length > 0 && !node.hasHiddenChildren()) {
             double childrenWidth = 0;
 
             for (NodeView child : children) {
@@ -181,23 +169,22 @@ public class TreeRenderer {
             for (NodeView child : children) {
                 double childSubtreeWidth = subTreeWidth(child);
 
-                drawNodes(gc, child, childLeft, childY, trace);
+                drawNodes(gc, child, childLeft, childY);
 
                 childLeft += childSubtreeWidth + NODE_GAP;
             }
         }
     }
 
-    public void draw(GraphicsContext gc, NodeView root, VisitTrace trace) {
-        TreeDimensions size = calculateSize(root);
+    public void draw(GraphicsContext gc, NodeView root) {
         gc.clearRect(0, 0, gc.getCanvas().getWidth(), gc.getCanvas().getHeight());
         if (root.keys().length == 0 && root.children().length == 0) {
             gc.setTextAlign(TextAlignment.CENTER);
             gc.setTextBaseline(VPos.CENTER);
-            gc.fillText("Дерево пусто", size.width/2.0, size.height/2.0);
+            gc.fillText("Дерево пусто", gc.getCanvas().getWidth()/2.0, gc.getCanvas().getHeight()/2.0);
             return;
         }
         drawEdges(gc, root, HORIZONTAL_PADDING, VERTICAL_PADDING);
-        drawNodes(gc, root, HORIZONTAL_PADDING, VERTICAL_PADDING, trace);
+        drawNodes(gc, root, HORIZONTAL_PADDING, VERTICAL_PADDING);
     }
 }

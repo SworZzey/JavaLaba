@@ -2,6 +2,7 @@ package com.sworzzey.storecatalog.client.ui;
 
 import com.sworzzey.storecatalog.client.api.ApiClient;
 import com.sworzzey.storecatalog.client.dto.NodeFillStatsDto;
+import com.sworzzey.storecatalog.client.dto.NodeView;
 import com.sworzzey.storecatalog.client.dto.ProductDto;
 import com.sworzzey.storecatalog.client.dto.ProductType;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -37,6 +38,8 @@ public class HelloController {
     public HelloController(ApiClient apiClient) {
         this.apiClient = apiClient;
     }
+    private TreeRenderer treeRenderer = new TreeRenderer();
+    private final int treeDeep = 4;
 
     ObservableList<ProductDto> products = FXCollections.observableArrayList();
 
@@ -77,31 +80,14 @@ public class HelloController {
     private Button btnAdd;
 
     @FXML
-    private Button btnLoadCsv;
-
-    @FXML
-    private Button btnSaveCsv;
-
-    @FXML
     private Button btnDelete;
 
-    @FXML
-    private TextField productAmount;
 
     @FXML
     private TextField txtRangeFrom;
 
     @FXML
     private TextField txtRangeTo;
-
-    @FXML
-    private Button btnGenerate;
-
-    @FXML
-    private Button btnStop;
-
-    @FXML
-    private ProgressBar progressBar;
 
     @FXML
     private Canvas treeCanvas;
@@ -246,6 +232,7 @@ public class HelloController {
         };
         task.setOnSucceeded(event -> {
             products.setAll(task.getValue());
+            loadTree();
         });
         task.setOnFailed(event -> {
             Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -505,6 +492,35 @@ public class HelloController {
     }
 
 
+    //Отрисовка дерева
+    private void loadTree() {
+        Task<NodeView> task = new Task<NodeView>() {
+            @Override
+            protected NodeView call() throws Exception {
+                return apiClient.getSnapshot(treeDeep);
+            }
+        };
+        task.setOnSucceeded(event -> {
+            NodeView snapshot = task.getValue();
+            TreeRenderer.TreeDimensions size = treeRenderer.calculateSize(snapshot);
+            treeCanvas.setWidth(Math.max(size.width, 400));
+            treeCanvas.setHeight(Math.max(size.height, 200));
+            treeRenderer.draw(treeCanvas.getGraphicsContext2D(), snapshot);
+        });
+        task.setOnFailed(event -> {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Ошибка");
+            alert.setHeaderText("Ошибка получения снимка дерева");
+            alert.setContentText("Не удалось получить структуру дерева" + task.getException().getMessage());
+            alert.showAndWait();
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+
 
     private void updateSelectionButtons() {
         ProductDto selected = productTable.getSelectionModel().getSelectedItem();
@@ -513,26 +529,6 @@ public class HelloController {
 
         btnDelete.setDisable(!hasSelection);
         btnEdit.setDisable(!hasSelection || selected.type() == ProductType.DISCONTINUED);
-    }
-
-    private void setButtons(boolean generating) {
-        btnAdd.setDisable(generating);
-        btnLoadCsv.setDisable(generating);
-        btnSaveCsv.setDisable(generating);
-        btnGenerate.setDisable(generating);
-        productAmount.setDisable(generating);
-        btnStop.setDisable(!generating);
-        productTable.setDisable(generating);
-        btnImportCatalog.setDisable(generating);
-        btnExportCatalog.setDisable(generating);
-
-        // При генерации эти кнопки всегда отключены.
-        if (generating) {
-            btnEdit.setDisable(true);
-            btnDelete.setDisable(true);
-        } else {
-            updateSelectionButtons();
-        }
     }
 
     //Алерт с результатом поиска
