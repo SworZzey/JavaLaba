@@ -15,7 +15,7 @@ repositories {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(23)
     }
 }
 
@@ -24,7 +24,7 @@ tasks.withType<JavaCompile> {
 }
 
 application {
-    mainClass.set("com.sworzzey.storecatalog.Launcher")
+    mainClass.set("com.sworzzey.storecatalog.ServerApplication")
 }
 
 javafx {
