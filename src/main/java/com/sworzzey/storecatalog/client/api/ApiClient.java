@@ -1,6 +1,7 @@
 package com.sworzzey.storecatalog.client.api;
 
 import com.sworzzey.storecatalog.client.dto.NodeFillStatsDto;
+import com.sworzzey.storecatalog.client.dto.NodeView;
 import com.sworzzey.storecatalog.client.dto.ProductDto;
 
 import java.io.IOException;
@@ -17,4 +18,5 @@ public interface ApiClient {
     public byte[] exportCatalog(String format) throws IOException, InterruptedException;
     public void importCatalog(String format, byte[] bytes) throws IOException, InterruptedException;
     public List<ProductDto> getRange(long from, long to) throws IOException, InterruptedException;
+    public NodeView getSnapshot(int levels) throws IOException, InterruptedException;
 }

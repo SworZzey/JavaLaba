@@ -3,6 +3,7 @@ package com.sworzzey.storecatalog.client.api;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sworzzey.storecatalog.client.dto.NodeFillStatsDto;
+import com.sworzzey.storecatalog.client.dto.NodeView;
 import com.sworzzey.storecatalog.client.dto.ProductDto;
 
 import java.io.IOException;
@@ -147,6 +148,18 @@ public class CatalogApiClient implements ApiClient{
             return objectMapper.readValue(response.body(), new TypeReference<List<ProductDto>>() {});
         } else {
             throw new IOException("Не удалось получить продукты " + response.statusCode() + response.body());
+        }
+    }
+
+
+    @Override
+    public NodeView getSnapshot(int levels) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder().uri(URI.create("http://localhost:8080/api/products/snapshot?maxLevels="+levels)).timeout(Duration.ofSeconds(5)).GET().build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() == 200) {
+            return objectMapper.readValue(response.body(), NodeView.class);
+        } else {
+            throw new IOException("Не удалось получить рисунок дерева " + response.statusCode() + response.body());
         }
     }
 }
