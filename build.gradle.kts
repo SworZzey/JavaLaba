@@ -1,7 +1,6 @@
 plugins {
     java
     application
-    id("org.openjfx.javafxplugin") version "0.0.13"
     id("org.springframework.boot") version "3.5.16"
     id("io.spring.dependency-management") version "1.1.7"
 }
@@ -27,10 +26,6 @@ application {
     mainClass.set("com.sworzzey.storecatalog.ServerApplication")
 }
 
-javafx {
-    version = "21.0.6"
-    modules = listOf("javafx.controls", "javafx.fxml")
-}
 
 dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

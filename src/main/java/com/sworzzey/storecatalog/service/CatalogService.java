@@ -4,7 +4,6 @@ import com.sworzzey.storecatalog.model.Product;
 import com.sworzzey.storecatalog.serialization.CatalogData;
 import com.sworzzey.storecatalog.serialization.CatalogValidator;
 import com.sworzzey.storecatalog.structure.*;
-import org.springframework.context.ApplicationEventPublisher;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -13,34 +12,23 @@ import java.util.Locale;
 
 public class CatalogService {
     private ProductStore storage;
-    private final ApplicationEventPublisher publisher;
 
-    public CatalogService(ProductStore storage, ApplicationEventPublisher publisher) {
+    public CatalogService(ProductStore storage) {
         this.storage = storage;
-        this.publisher = publisher;
     }
 
     public synchronized boolean add(Product product) {
         boolean res = storage.add(product);
-        if (res) {
-            notifyChanged();
-        }
         return res;
     }
 
     public synchronized boolean add(Product product, VisitTrace trace) {
         boolean res = storage.add(product, trace);
-        if (res) {
-            notifyChanged();
-        }
         return res;
     }
 
     public synchronized boolean remove(long article) {
         boolean res = storage.removeByArticle(article);
-        if (res) {
-            notifyChanged();
-        }
         return res;
     }
 
@@ -59,7 +47,6 @@ public class CatalogService {
             return;
         }
         storage.clear();
-        notifyChanged();
     }
 
     public synchronized NodeFillStats getFillStats() {
@@ -104,7 +91,6 @@ public class CatalogService {
 
         if(storage.removeByArticle(oldArticle)) {
             if (storage.add(newProduct)) {
-                notifyChanged();
                 return true;
             } else {
                 storage.add(foundProduct);
@@ -121,7 +107,6 @@ public class CatalogService {
             throw new IllegalArgumentException("Передан null");
         }
         storage = newStorage;
-        notifyChanged();
     }
 
     public synchronized NodeView getSnapshot(int maxLevels) {
@@ -185,7 +170,4 @@ public class CatalogService {
     }
 
 
-    private void notifyChanged() {
-        publisher.publishEvent(new CatalogChangedEvent());
-    }
 }

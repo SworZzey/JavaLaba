@@ -42,7 +42,7 @@ public class JsonSerializerTest {
 
     @Test
     public void roundTripPreservesProductTypes() throws IOException {
-        Product product = new Product(0, "mouse", "electronics", 10000, 2);
+        Product product = new Product(3, "mouse", "electronics", 10000, 2);
         WarrantyProduct warrantyProduct = new WarrantyProduct(1, "pillow", "house", 1233, 40, 24);
         DiscontinuedProduct discontinuedProduct = new DiscontinuedProduct(2, "monitor", "computer", 20000, 0);
         Product[] products = {product, warrantyProduct, discontinuedProduct};
@@ -56,7 +56,7 @@ public class JsonSerializerTest {
         assertEquals(1, loaded.getSchemaVersion());
         assertEquals(3, loaded.getProducts().length);
 
-        assertEquals(0, loaded.getProducts()[0].getArticle());
+        assertEquals(3, loaded.getProducts()[0].getArticle());
         assertEquals("mouse", loaded.getProducts()[0].getName());
         assertEquals("electronics", loaded.getProducts()[0].getCategory());
         assertEquals(10000, loaded.getProducts()[0].getPrice());
@@ -114,8 +114,7 @@ public class JsonSerializerTest {
             Files.copy(input, path);
         }
         JsonSerializer serializer = new JsonSerializer();
-        IOException error = assertThrows(IOException.class, () -> serializer.load(path));
-        assertEquals("Неподдерживаемая версия", error.getMessage());
+        VersionTooNewException error = assertThrows(VersionTooNewException.class, () -> serializer.load(path));
     }
 
     //неизвестный тип продукта

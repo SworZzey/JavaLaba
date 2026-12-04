@@ -15,7 +15,7 @@ public class CatalogConfiguration {
     }
 
     @Bean
-    public CatalogService catalogService(ProductStore store, ApplicationEventPublisher publisher) {
-        return new CatalogService(store, publisher);
+    public CatalogService catalogService(ProductStore store) {
+        return new CatalogService(store);
     }
 }
