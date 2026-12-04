@@ -5,6 +5,7 @@ import com.sworzzey.storecatalog.dto.ProductMapper;
 import com.sworzzey.storecatalog.model.Product;
 import com.sworzzey.storecatalog.service.CatalogService;
 import com.sworzzey.storecatalog.structure.NodeFillStats;
+import com.sworzzey.storecatalog.structure.NodeView;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -87,5 +88,11 @@ public class ProductController {
     @GetMapping("/stats")
     public NodeFillStats getStats() {
         return service.getFillStats();
+    }
+
+
+    @GetMapping("/snapshot")
+    public NodeView getSnapshot(@RequestParam(name = "maxLevels") int maxLevels) {
+        return service.getSnapshot(maxLevels);
     }
 }
